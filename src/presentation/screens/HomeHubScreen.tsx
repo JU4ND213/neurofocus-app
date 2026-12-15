@@ -1,5 +1,13 @@
 import React from 'react';
-import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { FREE_MAX_LEVEL, GameId, UserState } from '../../domain/entities/GameTypes';
 import { CollabBrandBar } from '../components/CollabBrandBar';
 
@@ -70,13 +78,14 @@ export const HomeHubScreen: React.FC<Props> = ({
   onCycleSpeed,
   onOpenPaywall,
 }) => {
+  const { width } = useWindowDimensions();
+  const isWide = width >= 720;
   const isPro = userState.plan === 'pro';
 
   return (
     <SafeAreaView style={styles.root}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.container}>
-          {/* Banner Oficial Collab */}
+        <View style={[styles.container, { maxWidth: isWide ? 780 : 520 }]}>
           <CollabBrandBar variant="header" calmMode={userState.sensory.calmMode} />
 
           <View style={styles.topRow}>
@@ -99,7 +108,6 @@ export const HomeHubScreen: React.FC<Props> = ({
             Entrenamiento suave y sin frustración diseñado para niños neurodiversos.
           </Text>
 
-          {/* Barra de Perfil Sensorial Global */}
           <View style={styles.sensoryBar}>
             <Text style={styles.sensoryTitle}>Perfil Sensorial</Text>
             <View style={styles.sensoryActions}>
@@ -114,8 +122,7 @@ export const HomeHubScreen: React.FC<Props> = ({
             </View>
           </View>
 
-          {/* Lista de Juegos */}
-          <View style={styles.grid}>
+          <View style={[styles.grid, isWide && styles.gridWide]}>
             {GAMES.map((game) => {
               const prog = userState.progressByGame[game.id];
               const isLockedNext = !isPro && prog.level > FREE_MAX_LEVEL;
@@ -126,6 +133,7 @@ export const HomeHubScreen: React.FC<Props> = ({
                   onPress={() => onSelectGame(game.id)}
                   style={({ pressed }) => [
                     styles.card,
+                    isWide && styles.cardWide,
                     {
                       borderColor: userState.sensory.calmMode ? '#334155' : game.accent,
                       opacity: pressed ? 0.88 : 1,
@@ -133,12 +141,7 @@ export const HomeHubScreen: React.FC<Props> = ({
                   ]}
                 >
                   <View style={styles.cardHeader}>
-                    <View
-                      style={[
-                        styles.iconWrap,
-                        { backgroundColor: 'rgba(148, 163, 184, 0.12)' },
-                      ]}
-                    >
+                    <View style={styles.iconWrap}>
                       <Text style={styles.emoji}>{game.emoji}</Text>
                     </View>
                     <View style={styles.cardMeta}>
@@ -164,7 +167,6 @@ export const HomeHubScreen: React.FC<Props> = ({
             })}
           </View>
 
-          {/* Footer Collab */}
           <View style={styles.footer}>
             <CollabBrandBar variant="footer" calmMode={userState.sensory.calmMode} />
             <Text style={styles.footerCopy}>
@@ -178,22 +180,16 @@ export const HomeHubScreen: React.FC<Props> = ({
 };
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: '#0B1020',
-  },
+  root: { flex: 1, backgroundColor: '#0B1020' },
   scrollContent: {
     alignItems: 'center',
-    paddingVertical: 20,
+    paddingVertical: 18,
     paddingHorizontal: 16,
   },
-  container: {
-    width: '100%',
-    maxWidth: 520,
-    gap: 14,
-  },
+  container: { width: '100%', gap: 14 },
   topRow: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 10,
@@ -205,16 +201,8 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     letterSpacing: 2,
   },
-  heading: {
-    color: '#F8FAFC',
-    fontSize: 24,
-    fontWeight: '800',
-  },
-  lead: {
-    color: '#94A3B8',
-    fontSize: 14,
-    lineHeight: 20,
-  },
+  heading: { color: '#F8FAFC', fontSize: 22, fontWeight: '800' },
+  lead: { color: '#94A3B8', fontSize: 14, lineHeight: 20 },
   planBadge: {
     paddingHorizontal: 12,
     paddingVertical: 7,
@@ -225,20 +213,9 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(56, 189, 248, 0.16)',
     borderColor: '#38BDF8',
   },
-  planFree: {
-    backgroundColor: '#1E293B',
-    borderColor: '#F59E0B',
-  },
-  planProText: {
-    color: '#38BDF8',
-    fontSize: 12,
-    fontWeight: '800',
-  },
-  planFreeText: {
-    color: '#FBBF24',
-    fontSize: 12,
-    fontWeight: '700',
-  },
+  planFree: { backgroundColor: '#1E293B', borderColor: '#F59E0B' },
+  planProText: { color: '#38BDF8', fontSize: 12, fontWeight: '800' },
+  planFreeText: { color: '#FBBF24', fontSize: 12, fontWeight: '700' },
   sensoryBar: {
     backgroundColor: '#111827',
     borderRadius: 16,
@@ -251,15 +228,8 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 8,
   },
-  sensoryTitle: {
-    color: '#CBD5E1',
-    fontSize: 13,
-    fontWeight: '700',
-  },
-  sensoryActions: {
-    flexDirection: 'row',
-    gap: 8,
-  },
+  sensoryTitle: { color: '#CBD5E1', fontSize: 13, fontWeight: '700' },
+  sensoryActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   pillBtn: {
     backgroundColor: '#1E293B',
     paddingHorizontal: 10,
@@ -268,55 +238,37 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: '#334155',
   },
-  pillText: {
-    color: '#E2E8F0',
-    fontSize: 12,
-    fontWeight: '600',
-  },
-  grid: {
-    gap: 12,
-    marginTop: 4,
+  pillText: { color: '#E2E8F0', fontSize: 12, fontWeight: '600' },
+  grid: { gap: 12, marginTop: 4 },
+  gridWide: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
   },
   card: {
+    width: '100%',
     backgroundColor: '#111827',
     borderRadius: 20,
     padding: 16,
     borderWidth: 1.5,
     gap: 10,
+    justifyContent: 'space-between',
   },
-  cardHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-  },
+  cardWide: { width: '48.8%' },
+  cardHeader: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   iconWrap: {
-    width: 48,
-    height: 48,
+    width: 46,
+    height: 46,
     borderRadius: 14,
+    backgroundColor: 'rgba(148, 163, 184, 0.12)',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  emoji: {
-    fontSize: 26,
-  },
-  cardMeta: {
-    flex: 1,
-  },
-  cardTitle: {
-    color: '#F8FAFC',
-    fontSize: 17,
-    fontWeight: '800',
-  },
-  cardSkill: {
-    fontSize: 12,
-    fontWeight: '700',
-    marginTop: 2,
-  },
-  cardDesc: {
-    color: '#94A3B8',
-    fontSize: 13,
-    lineHeight: 19,
-  },
+  emoji: { fontSize: 25 },
+  cardMeta: { flex: 1 },
+  cardTitle: { color: '#F8FAFC', fontSize: 17, fontWeight: '800' },
+  cardSkill: { fontSize: 12, fontWeight: '700', marginTop: 2 },
+  cardDesc: { color: '#94A3B8', fontSize: 13, lineHeight: 19 },
   cardFooter: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -325,16 +277,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: '#1E293B',
   },
-  progressBadge: {
-    color: '#CBD5E1',
-    fontSize: 12,
-    fontWeight: '700',
-  },
-  playCta: {
-    color: '#38BDF8',
-    fontSize: 13,
-    fontWeight: '800',
-  },
+  progressBadge: { color: '#CBD5E1', fontSize: 12, fontWeight: '700' },
+  playCta: { color: '#38BDF8', fontSize: 13, fontWeight: '800' },
   footer: {
     marginTop: 16,
     paddingTop: 12,

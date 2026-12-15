@@ -27,8 +27,10 @@ export const GameHeader: React.FC<Props> = ({
         <Pressable style={styles.backBtn} onPress={onBack}>
           <Text style={styles.backText}>← Menú</Text>
         </Pressable>
-        <View>
-          <Text style={styles.title}>{title}</Text>
+        <View style={styles.titleWrap}>
+          <Text style={styles.title} numberOfLines={1}>
+            {title}
+          </Text>
           <Text style={styles.subtitle}>
             Nivel {level} • Racha {streak}
           </Text>
@@ -55,15 +57,21 @@ const styles = StyleSheet.create({
   header: {
     width: '100%',
     flexDirection: 'row',
+    flexWrap: 'wrap',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 14,
-    gap: 8,
+    rowGap: 8,
+    columnGap: 8,
   },
   leftCol: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
+    flexShrink: 1,
+    minWidth: 190,
+  },
+  titleWrap: {
     flexShrink: 1,
   },
   backBtn: {
@@ -81,7 +89,7 @@ const styles = StyleSheet.create({
   },
   title: {
     color: '#F8FAFC',
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '800',
   },
   subtitle: {

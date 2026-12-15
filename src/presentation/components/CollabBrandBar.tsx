@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Image, StyleSheet, Text, View } from 'react-native';
+import { Image, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
 interface Props {
   variant?: 'splash' | 'header' | 'footer';
@@ -10,15 +10,43 @@ export const CollabBrandBar: React.FC<Props> = ({
   variant = 'header',
   calmMode = true,
 }) => {
+  const { width } = useWindowDimensions();
+  const isCompact = width < 400;
+
   const [neuroImgFailed, setNeuroImgFailed] = useState(false);
   const [dirgnImgFailed, setDirgnImgFailed] = useState(false);
 
   const isSplash = variant === 'splash';
   const isFooter = variant === 'footer';
+  const stackSplash = isSplash && isCompact;
 
-  const neuroWidth = isSplash ? 168 : isFooter ? 104 : 126;
-  const neuroHeight = isSplash ? 58 : isFooter ? 36 : 44;
-  const dirgnSize = isSplash ? 52 : isFooter ? 30 : 38;
+  const neuroWidth = isSplash
+    ? isCompact
+      ? 148
+      : 168
+    : isFooter
+    ? 94
+    : isCompact
+    ? 96
+    : 126;
+  const neuroHeight = isSplash
+    ? isCompact
+      ? 50
+      : 58
+    : isFooter
+    ? 34
+    : isCompact
+    ? 34
+    : 44;
+  const dirgnSize = isSplash
+    ? isCompact
+      ? 44
+      : 52
+    : isFooter
+    ? 28
+    : isCompact
+    ? 30
+    : 38;
 
   return (
     <View
@@ -26,6 +54,8 @@ export const CollabBrandBar: React.FC<Props> = ({
         styles.wrapper,
         isSplash && styles.wrapperSplash,
         isFooter && styles.wrapperFooter,
+        isCompact && styles.wrapperCompact,
+        stackSplash && styles.wrapperStacked,
         {
           borderColor: calmMode
             ? 'rgba(148, 163, 184, 0.22)'
@@ -33,7 +63,6 @@ export const CollabBrandBar: React.FC<Props> = ({
         },
       ]}
     >
-      {/* Logo 1: Neurodivergente.ec */}
       <View
         style={[
           styles.neuroFrame,
@@ -57,10 +86,8 @@ export const CollabBrandBar: React.FC<Props> = ({
         )}
       </View>
 
-      {/* Conector Collab */}
       <Text style={[styles.cross, isSplash && styles.crossSplash]}>×</Text>
 
-      {/* Logo 2: Dirgndive */}
       <View style={styles.dirgnGroup}>
         <View
           style={[
@@ -85,7 +112,7 @@ export const CollabBrandBar: React.FC<Props> = ({
             style={[
               styles.dirgnTitle,
               isSplash && styles.dirgnTitleSplash,
-              isFooter && styles.dirgnTitleFooter,
+              (isFooter || isCompact) && styles.dirgnTitleCompact,
             ]}
           >
             DIRGNDIV
@@ -109,6 +136,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     gap: 12,
+    maxWidth: '100%',
+  },
+  wrapperCompact: {
+    paddingHorizontal: 10,
+    paddingVertical: 8,
+    gap: 8,
   },
   wrapperSplash: {
     paddingHorizontal: 20,
@@ -116,12 +149,17 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     gap: 16,
   },
+  wrapperStacked: {
+    flexDirection: 'column',
+    gap: 10,
+    paddingHorizontal: 22,
+  },
   wrapperFooter: {
     backgroundColor: 'rgba(10, 13, 28, 0.72)',
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 14,
-    gap: 10,
+    gap: 8,
   },
   neuroFrame: {
     backgroundColor: '#000000',
@@ -142,36 +180,36 @@ const styles = StyleSheet.create({
   },
   fallbackNeuroWhite: {
     color: '#FFFFFF',
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '900',
   },
   fallbackNeuroAmber: {
     color: '#FBBF24',
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '900',
   },
   fallbackNeuroSub: {
     color: '#FBBF24',
-    fontSize: 11,
+    fontSize: 10,
     fontWeight: '800',
   },
   cross: {
     color: '#64748B',
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '700',
   },
   crossSplash: {
-    fontSize: 24,
+    fontSize: 22,
     color: '#94A3B8',
   },
   dirgnGroup: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 7,
   },
   dirgnFrame: {
     backgroundColor: '#0B061B',
-    borderRadius: 12,
+    borderRadius: 10,
     overflow: 'hidden',
     alignItems: 'center',
     justifyContent: 'center',
@@ -184,22 +222,22 @@ const styles = StyleSheet.create({
   },
   fallbackDirgnIcon: {
     color: '#8B5CF6',
-    fontSize: 18,
+    fontSize: 16,
     fontWeight: '900',
   },
   dirgnTitle: {
     color: '#F8FAFC',
     fontSize: 13,
     fontWeight: '800',
-    letterSpacing: 1.8,
+    letterSpacing: 1.6,
   },
   dirgnTitleSplash: {
     fontSize: 16,
     letterSpacing: 2.2,
   },
-  dirgnTitleFooter: {
+  dirgnTitleCompact: {
     fontSize: 11,
-    letterSpacing: 1.4,
+    letterSpacing: 1.1,
   },
   dirgnAccent: {
     color: '#8B5CF6',

@@ -1,5 +1,13 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  Pressable,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import {
   FREE_MAX_LEVEL,
   MemoryCardEntity,
@@ -26,6 +34,7 @@ export const MemoryMatchScreen: React.FC<Props> = ({
   onOpenPaywall,
   onBack,
 }) => {
+  const { width: screenW } = useWindowDimensions();
   const prog = userState.progressByGame.memory_match;
   const [cards, setCards] = useState<MemoryCardEntity[]>([]);
   const [flippedUids, setFlippedUids] = useState<string[]>([]);
@@ -104,13 +113,16 @@ export const MemoryMatchScreen: React.FC<Props> = ({
     }
   };
 
+  const containerW = Math.min(screenW - 32, 480);
   const columns = cards.length <= 6 ? 3 : 4;
-  const cardWidth = columns === 3 ? '31%' : '23%';
+  const gap = screenW < 380 ? 8 : 10;
+  const cardWidth = Math.floor((containerW - gap * (columns - 1)) / columns);
+  const emojiSize = screenW < 380 && columns === 4 ? 26 : 32;
 
   return (
     <SafeAreaView style={styles.root}>
       <ScrollView contentContainerStyle={styles.scrollContent}>
-        <View style={styles.container}>
+        <View style={[styles.container, { maxWidth: 480 }]}>
           <GameHeader
             title="Memorama Calma"
             level={prog.level}
@@ -126,7 +138,7 @@ export const MemoryMatchScreen: React.FC<Props> = ({
               : 'Encuentra las parejas iguales • Intentos: ' + moves}
           </Text>
 
-          <View style={styles.grid}>
+          <View style={[styles.grid, { gap }]}>
             {cards.map((card) => {
               const revealed = card.isFlipped || card.isMatched;
               return (
@@ -150,8 +162,14 @@ export const MemoryMatchScreen: React.FC<Props> = ({
                     },
                   ]}
                 >
-                  <Text style={styles.cardEmoji}>{revealed ? card.emoji : '✨'}</Text>
-                  {revealed && <Text style={styles.cardLabel}>{card.label}</Text>}
+                  <Text style={{ fontSize: emojiSize }}>
+                    {revealed ? card.emoji : '✨'}
+                  </Text>
+                  {revealed && (
+                    <Text style={styles.cardLabel} numberOfLines={1}>
+                      {card.label}
+                    </Text>
+                  )}
                 </Pressable>
               );
             })}
@@ -176,7 +194,7 @@ export const MemoryMatchScreen: React.FC<Props> = ({
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#0B1020' },
   scrollContent: { alignItems: 'center', padding: 16 },
-  container: { width: '100%', maxWidth: 480, gap: 14 },
+  container: { width: '100%', gap: 14 },
   hint: {
     color: '#CBD5E1',
     fontSize: 15,
@@ -186,8 +204,7 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    gap: 10,
+    justifyContent: 'center',
   },
   card: {
     aspectRatio: 0.9,
@@ -195,11 +212,15 @@ const styles = StyleSheet.create({
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 6,
+    padding: 4,
     gap: 4,
   },
-  cardEmoji: { fontSize: 32 },
-  cardLabel: { color: '#E2E8F0', fontSize: 10, fontWeight: '700', textAlign: 'center' },
+  cardLabel: {
+    color: '#E2E8F0',
+    fontSize: 10,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
   primaryBtn: {
     backgroundColor: '#A78BFA',
     paddingVertical: 15,

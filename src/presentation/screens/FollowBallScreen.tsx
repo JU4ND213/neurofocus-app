@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Pressable,
   SafeAreaView,
+  ScrollView,
   StyleSheet,
   Text,
   useWindowDimensions,
@@ -42,9 +43,14 @@ export const FollowBallScreen: React.FC<Props> = ({
   onOpenPaywall,
   onBack,
 }) => {
-  const { width: screenW } = useWindowDimensions();
-  const stageWidth = Math.min(screenW - 32, 420);
-  const bounds: ArenaBounds = { width: stageWidth, height: 420 };
+  const { width: screenW, height: screenH } = useWindowDimensions();
+  const stageWidth = Math.max(280, Math.min(screenW - 32, 460));
+  const stageHeight = Math.max(300, Math.min(screenH - 255, 430));
+  const bounds: ArenaBounds = useMemo(
+    () => ({ width: stageWidth, height: stageHeight }),
+    [stageWidth, stageHeight]
+  );
+
   const progressData = userState.progressByGame.follow_ball;
 
   const [phase, setPhase] = useState<GamePhase>('idle');
@@ -139,8 +145,7 @@ export const FollowBallScreen: React.FC<Props> = ({
       rafRef.current = requestAnimationFrame(tick);
     }, 2200);
   }, [
-    bounds.height,
-    bounds.width,
+    bounds,
     onOpenPaywall,
     progressData.level,
     startRoundUseCase,
@@ -188,72 +193,74 @@ export const FollowBallScreen: React.FC<Props> = ({
 
   return (
     <SafeAreaView style={styles.root}>
-      <View style={[styles.container, { maxWidth: 452 }]}>
-        <GameHeader
-          title="Sigue la Pelota"
-          level={progressData.level}
-          streak={progressData.streak}
-          sensory={userState.sensory}
-          onBack={onBack}
-          onToggleCalm={onToggleCalm}
-          onCycleSpeed={onCycleSpeed}
-        />
-
-        <View style={styles.progressTrack}>
-          <View
-            style={[
-              styles.progressFill,
-              {
-                width: Math.round(progress * 100) + '%',
-                backgroundColor: userState.sensory.calmMode ? '#38BDF8' : '#8B5CF6',
-              },
-            ]}
+      <ScrollView contentContainerStyle={styles.scrollContent} bounces={false}>
+        <View style={[styles.container, { maxWidth: 492 }]}>
+          <GameHeader
+            title="Sigue la Pelota"
+            level={progressData.level}
+            streak={progressData.streak}
+            sensory={userState.sensory}
+            onBack={onBack}
+            onToggleCalm={onToggleCalm}
+            onCycleSpeed={onCycleSpeed}
           />
+
+          <View style={styles.progressTrack}>
+            <View
+              style={[
+                styles.progressFill,
+                {
+                  width: Math.round(progress * 100) + '%',
+                  backgroundColor: userState.sensory.calmMode ? '#38BDF8' : '#8B5CF6',
+                },
+              ]}
+            />
+          </View>
+
+          <Text style={styles.phaseHint}>{phaseHint}</Text>
+
+          <SilhouetteStage
+            bounds={bounds}
+            phase={phase}
+            balls={balls}
+            positions={positions}
+            slots={slots}
+            isCamouflaged={isCamouflaged}
+            sensory={userState.sensory}
+            selectedSlot={selectedSlot}
+            onSelectSlot={handleSelectSlot}
+          />
+
+          <View style={styles.footer}>
+            {(phase === 'idle' || phase === 'feedback') && (
+              <Pressable style={styles.primaryBtn} onPress={launchRound}>
+                <Text style={styles.primaryBtnText}>
+                  {phase === 'idle'
+                    ? 'Iniciar Juego'
+                    : lastResultCorrect
+                    ? 'Siguiente Nivel (' + progressData.level + ')'
+                    : 'Reintentar (Nueva Posición)'}
+                </Text>
+              </Pressable>
+            )}
+          </View>
         </View>
-
-        <Text style={styles.phaseHint}>{phaseHint}</Text>
-
-        <SilhouetteStage
-          bounds={bounds}
-          phase={phase}
-          balls={balls}
-          positions={positions}
-          slots={slots}
-          isCamouflaged={isCamouflaged}
-          sensory={userState.sensory}
-          selectedSlot={selectedSlot}
-          onSelectSlot={handleSelectSlot}
-        />
-
-        <View style={styles.footer}>
-          {(phase === 'idle' || phase === 'feedback') && (
-            <Pressable style={styles.primaryBtn} onPress={launchRound}>
-              <Text style={styles.primaryBtnText}>
-                {phase === 'idle'
-                  ? 'Iniciar Juego'
-                  : lastResultCorrect
-                  ? 'Siguiente Nivel (' + progressData.level + ')'
-                  : 'Reintentar (Nueva Posición)'}
-              </Text>
-            </Pressable>
-          )}
-        </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    backgroundColor: '#0B1020',
+  root: { flex: 1, backgroundColor: '#0B1020' },
+  scrollContent: {
+    flexGrow: 1,
     alignItems: 'center',
     justifyContent: 'center',
+    paddingVertical: 12,
   },
   container: {
     width: '100%',
     paddingHorizontal: 16,
-    paddingVertical: 12,
     alignItems: 'center',
   },
   progressTrack: {
@@ -262,23 +269,20 @@ const styles = StyleSheet.create({
     backgroundColor: '#1E293B',
     borderRadius: 999,
     overflow: 'hidden',
-    marginBottom: 12,
+    marginBottom: 10,
   },
-  progressFill: {
-    height: '100%',
-    borderRadius: 999,
-  },
+  progressFill: { height: '100%', borderRadius: 999 },
   phaseHint: {
     color: '#CBD5E1',
-    fontSize: 15,
+    fontSize: 14,
     fontWeight: '600',
     textAlign: 'center',
-    marginBottom: 12,
+    marginBottom: 10,
     minHeight: 22,
   },
   footer: {
     width: '100%',
-    marginTop: 16,
+    marginTop: 14,
     minHeight: 54,
     justifyContent: 'center',
   },
@@ -288,9 +292,5 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
   },
-  primaryBtnText: {
-    color: '#0B1020',
-    fontSize: 16,
-    fontWeight: '800',
-  },
+  primaryBtnText: { color: '#0B1020', fontSize: 16, fontWeight: '800' },
 });
